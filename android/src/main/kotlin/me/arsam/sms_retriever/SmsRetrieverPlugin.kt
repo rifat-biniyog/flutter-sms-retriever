@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.core.app.ActivityCompat.startIntentSenderForResult
+import androidx.core.content.ContextCompat
 import com.google.android.gms.auth.api.credentials.*
 import com.google.android.gms.auth.api.credentials.HintRequest.Builder
 import com.google.android.gms.auth.api.phone.SmsRetriever
@@ -209,11 +210,13 @@ class SmsRetrieverPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
             "startSmsListener" -> {
                 pendingResult = result
                 smsReceiver = SmsBroadcastReceiver()
-                mContext.registerReceiver(
+                ContextCompat.registerReceiver(
+                        mContext,
                         smsReceiver,
                         IntentFilter(SmsRetriever.SMS_RETRIEVED_ACTION),
                         SmsRetriever.SEND_PERMISSION,
                         null,
+                        ContextCompat.RECEIVER_EXPORTED,
                 )
                 SmsRetriever.getClient(mContext).startSmsRetriever()
             }
@@ -224,11 +227,13 @@ class SmsRetrieverPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
             "startConsentListener" -> {
                 pendingResult = result
                 consentReceiver = ConsentBroadcastReceiver()
-                mContext.registerReceiver(
+                ContextCompat.registerReceiver(
+                        mContext,
                         consentReceiver,
                         IntentFilter(SmsRetriever.SMS_RETRIEVED_ACTION),
                         SmsRetriever.SEND_PERMISSION,
                         null,
+                        ContextCompat.RECEIVER_EXPORTED,
                 )
                 SmsRetriever.getClient(mContext).startSmsUserConsent(
                         call.argument("senderPhoneNumber")
